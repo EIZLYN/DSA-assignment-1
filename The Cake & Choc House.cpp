@@ -1,29 +1,22 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include <limits> // Required for numeric_limits
+#include <limits> 
 
 using namespace std;
 
-// --- 1. Base Class (Inheritance & Encapsulation) ---
 class Product {
 protected:
-    // Encapsulation: Attributes are protected for access by derived classes
     string name;
-    string category; // e.g., "Cake" or "Chocolate"
+    string category; //"Cake" or "Chocolate"
     int stock;
-    // New Attribute for Base Class
     double price;
 
 public:
-    // Constructor 1 (Basic)
     Product(const string& n = "Unknown", const string& cat = "General", int s = 0, double p = 0.0)
         : name(n), category(cat), stock(s), price(p) {}
 
-    // Destructor (Good practice, even if empty)
     virtual ~Product() {}
-
-    // Setter Method (Encapsulation)
     void setStock(int s) {
         if (s >= 0) {
             stock = s;
@@ -32,7 +25,6 @@ public:
         }
     }
 
-    // Getter Method (Encapsulation)
     string getName() const {
         return name;
     }
@@ -49,7 +41,6 @@ public:
         return price;
     }
 
-    // New Method for Base Class (Basic Polymorphism: Overridden in derived classes)
     virtual void displayDetails() const {
         cout << "  Name: " << name << endl;
         cout << "  Category: " << category << endl;
@@ -57,11 +48,8 @@ public:
         cout << "  Price: RM" << price << endl;
     }
 
-    // Pure virtual function makes Product an Abstract Class (Not strictly required by prompt but good for polymorphism)
-    // virtual void processSale(int quantity) = 0; 
 };
 
-// --- 2. Derived Class (Inheritance) ---
 class Cake : public Product {
 private:
     // New Attribute for Cake
@@ -87,7 +75,6 @@ public:
         flavor = f;
     }
 
-    // Basic Polymorphism: Override displayDetails
     void displayDetails() const override {
         cout << "\n--- Cake Product Details ---" << endl;
         Product::displayDetails(); // Call base class method
@@ -96,7 +83,6 @@ public:
     }
 };
 
-// --- 3. Derived Class (Inheritance) ---
 class Chocolate : public Product {
 private:
     // New Attribute for Chocolate
@@ -122,7 +108,6 @@ public:
         brand = b;
     }
 
-    // Basic Polymorphism: Override displayDetails
     void displayDetails() const override {
         cout << "\n--- Chocolate Product Details ---" << endl;
         Product::displayDetails(); // Call base class method
@@ -131,7 +116,6 @@ public:
     }
 };
 
-// --- 4. Bill Payment Class (for array usage) ---
 class BillRecord {
 private:
     // Encapsulation
@@ -182,7 +166,7 @@ void viewSelectedItem();
 void clearInputBuffer();
 
 
-// --- Menu Display Function (Provided in prompt) ---
+// --- Menu Display Function
 void showMenu() {
 	cout << "\n================================================================" << endl;
 	cout << "            Welcome To The Cake & Choc House!          " << endl;
@@ -197,7 +181,6 @@ void showMenu() {
 	cout << "\nEnter your choice: ";
 }
 
-// Helper function to clear the input buffer after bad input
 void clearInputBuffer() {
     cin.clear();
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -213,15 +196,12 @@ void displayAllItems() {
 
     for (int i = 0; i < currentItemCount; ++i) {
         cout << i + 1 << ". ";
-        // Basic Polymorphism: The displayDetails() called here
-        // will automatically call the correct one (Cake or Chocolate)
+
         inventory[i]->displayDetails(); 
     }
     cout << "------------------------------" << endl;
 }
 
-
-// --- Function 2: Add Details of Item ---
 void addDetails() {
     if (currentItemCount >= MAX_SIZE) {
         cout << "\n**ERROR**: Inventory is full. Cannot add more items." << endl;
@@ -283,8 +263,6 @@ void addDetails() {
     cout << "\n*** SUCCESS: Item '" << name << "' added to inventory. ***" << endl;
 }
 
-
-// --- Function 3: Delete Item Details ---
 void deleteItem() {
     if (currentItemCount == 0) {
         cout << "\nInventory is empty. Nothing to delete." << endl;
@@ -302,22 +280,18 @@ void deleteItem() {
         return;
     }
     clearInputBuffer();
-    
-    // Convert 1-based index to 0-based array index
+
     int arrayIndex = indexToDelete - 1;
 
     if (arrayIndex >= 0 && arrayIndex < currentItemCount) {
         string deletedName = inventory[arrayIndex]->getName();
-        
-        // 1. **Crucial**: Free the memory allocated with 'new'
+
         delete inventory[arrayIndex]; 
 
-        // 2. Shift all subsequent elements up by one position (deletion logic)
         for (int i = arrayIndex; i < currentItemCount - 1; ++i) {
             inventory[i] = inventory[i + 1];
         }
         
-        // 3. Set the last element pointer to null and decrease count
         inventory[currentItemCount - 1] = nullptr;
         currentItemCount--;
         
@@ -327,7 +301,6 @@ void deleteItem() {
     }
 }
 
-// --- Function 4: List Bill Payment Records ---
 void listBillRecords() {
     cout << "\n--- Bill Payment Records (Max " << MAX_SIZE << ") ---" << endl;
     if (currentBillCount == 0) {
@@ -346,7 +319,6 @@ void listBillRecords() {
 }
 
 
-// --- Function 5: View Selected Item ---
 void viewSelectedItem() {
     if (currentItemCount == 0) {
         cout << "\nInventory is empty. Nothing to view." << endl;
@@ -369,10 +341,9 @@ void viewSelectedItem() {
     int arrayIndex = indexToView - 1;
 
     if (arrayIndex >= 0 && arrayIndex < currentItemCount) {
-        // Polymorphism in action again: calls the correct displayDetails()
+
         inventory[arrayIndex]->displayDetails(); 
 
-        // --- Example of using a Setter/Getter and Bill Array (Added for completeness) ---
         cout << "\n--- Processing a Sample Sale for this Item ---" << endl;
         int qtySold = 1; 
         double itemPrice = inventory[arrayIndex]->getPrice();
@@ -409,12 +380,9 @@ void viewSelectedItem() {
     }
 }
 
-
-// --- Main Function (System Loop) ---
 int main() {
     int choice = 0;
 
-    // --- Add initial sample data (Good practice for testing) ---
     inventory[currentItemCount++] = new Cake("Strawberry Cake", 5, 25.50, "Strawberry Cream");
     inventory[currentItemCount++] = new Chocolate("Ferrero Rocher", 12, 18.00, "Ferrero");
     inventory[currentItemCount++] = new Cake("Tutty Fruity Cake", 8, 32.90, "Fruity Vanilla");
@@ -454,7 +422,6 @@ int main() {
     } while (choice != 6);
 
     // --- Memory Cleanup ---
-    // IMPORTANT: Delete the objects created with 'new' to prevent memory leaks
     for (int i = 0; i < currentItemCount; ++i) {
         delete inventory[i];
         inventory[i] = nullptr; 
